@@ -8,7 +8,7 @@ source /etc/os-release
 dnf -qy versionlock clear
 
 # Install Anaconda
-dnf install -qy --enable-repo=fedora-cisco-openh264 --allowerasing firefox anaconda-live libblockdev-{btrfs,lvm,dm}
+dnf install -qy --enable-repo=fedora-cisco-openh264 --allowerasing firefox anaconda-live libblockdev-{btrfs,lvm,dm} udisks2-btrfs
 
 mkdir -p /var/lib/rpm-state # Needed for Anaconda Web UI
 
@@ -106,21 +106,13 @@ run0 --user=liveuser yad \
     < /tmp/anaconda.log
 %end
 
-ostreecontainer --url=$imageref:$imagetag --transport=containers-storage --no-signature-verification
-%include /usr/share/anaconda/post-scripts/install-configure-upgrade.ks
+bootc --source-imgref=containers-storage:$imageref:$imagetag --target-imgref=$imageref:$imagetag
 %include /usr/share/anaconda/post-scripts/disable-fedora-flatpak.ks
 %include /usr/share/anaconda/post-scripts/install-flatpaks.ks
 %include /usr/share/anaconda/post-scripts/restore-selinux-labels.ks
 %include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks
 %include /usr/share/anaconda/post-scripts/secureboot-docs.ks
 
-EOF
-
-# Signed Images
-cat <<EOF >>/usr/share/anaconda/post-scripts/install-configure-upgrade.ks
-%post --erroronfail --log=/tmp/anacoda_custom_logs/bootc-switch.log
-bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry $imageref:$imagetag
-%end
 EOF
 
 # Enroll Secureboot Key

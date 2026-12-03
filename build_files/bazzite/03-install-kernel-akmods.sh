@@ -33,8 +33,12 @@ declare -a KERNEL_PACKAGES=(
 )
 
 for pkg in "${KERNEL_PACKAGES[@]}"; do
-    echo "    Erasing '${pkg}'..."
-    rpm --erase "${pkg}" --nodeps
+    if rpm --query "${pkg}" > /dev/null 2>&1; then
+        echo "    Erasing '${pkg}'..."
+        rpm --erase "${pkg}" --nodeps
+    else
+        echo "    Skipping '${pkg}': not installed."
+    fi
 done
 
 # -- Cleanup leftover modules --
